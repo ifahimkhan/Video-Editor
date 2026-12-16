@@ -16,7 +16,7 @@ permissions:
 env:
   # Export needs FFmpeg 7+ (`-/filter_complex <file>`); distro packages are older,
   # so use a static build from BtbN/FFmpeg-Builds. Bump when this branch is retired.
-  FFMPEG_BRANCH: "9.0"
+  FFMPEG_BRANCH: "9.1"
 
 jobs:
   lint:

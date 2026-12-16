@@ -649,7 +649,7 @@ ruff check .                                   # lint (config in ruff.toml)
 - The integration tests generate their own clips with FFmpeg and are skipped if
   FFmpeg is missing.
 - CI (`.github/workflows/ci.yml`) runs lint plus the tests on Ubuntu (Python
-  3.10, 3.12, 3.13) and Windows (3.12), with a static FFmpeg 9.0 build and an
+  3.10, 3.12, 3.13) and Windows (3.12), with a static FFmpeg 9.1 build and an
   80% coverage gate.
 - The GUI tests run offscreen (`QT_QPA_PLATFORM=offscreen`), so no display is
   needed.
