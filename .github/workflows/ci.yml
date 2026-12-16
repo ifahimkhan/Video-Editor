@@ -15,8 +15,13 @@ permissions:
 
 env:
   # Export needs FFmpeg 7+ (`-/filter_complex <file>`); distro packages are older,
-  # so use a static build from BtbN/FFmpeg-Builds. Bump when this branch is retired.
+  # so use a static build from BtbN/FFmpeg-Builds. Pinned to a dated release:
+  # the `latest` release drops a branch's builds once the branch is retired
+  # (9.0 went that way), and the 9.1 Windows build hangs when swap-audio delays
+  # the audio next to a stream-copied video. Bump all three together.
   FFMPEG_BRANCH: "9.0"
+  FFMPEG_RELEASE: "autobuild-2026-10-31-12-59"
+  FFMPEG_BUILD: "ffmpeg-n9.0.2-39-g7adfbe40dc"
 
 jobs:
   lint:
@@ -32,6 +37,7 @@ jobs:
   test:
     name: test (${{ matrix.os }}, py${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -64,18 +70,18 @@ jobs:
       - name: Install FFmpeg ${{ env.FFMPEG_BRANCH }} (Linux)
         if: runner.os == 'Linux'
         run: |
-          name="ffmpeg-n${FFMPEG_BRANCH}-latest-linux64-gpl-${FFMPEG_BRANCH}"
-          curl -fsSL "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/${name}.tar.xz" \
+          name="${FFMPEG_BUILD}-linux64-gpl-${FFMPEG_BRANCH}"
+          curl -fsSL "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_RELEASE}/${name}.tar.xz" \
             | tar -xJ -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/${name}/bin" >> "$GITHUB_PATH"
 
       - name: Install FFmpeg ${{ env.FFMPEG_BRANCH }} (Windows)
         if: runner.os == 'Windows'
         run: |
-          name="ffmpeg-n${FFMPEG_BRANCH}-latest-win64-gpl-${FFMPEG_BRANCH}"
+          name="${FFMPEG_BUILD}-win64-gpl-${FFMPEG_BRANCH}"
           curl -fsSL -o "$RUNNER_TEMP/ffmpeg.zip" \
-            "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/${name}.zip"
-          unzip -q "$RUNNER_TEMP/ffmpeg.zip" -d "$RUNNER_TEMP"
+            "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_RELEASE}/${name}.zip"
+          python -m zipfile -e "$RUNNER_TEMP/ffmpeg.zip" "$RUNNER_TEMP"
           cygpath -w "$RUNNER_TEMP/${name}/bin" >> "$GITHUB_PATH"
 
       - name: Check FFmpeg
