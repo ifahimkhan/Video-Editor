@@ -52,7 +52,7 @@ extractor and swap-audio features were added.
 
 | # | Feature | Phase | Effort | Status | Issue |
 |---|---|---|---|---|---|
-| 1.1 | Fix the empty timeline showing `0:00.0` everywhere | 1 | S | ☐ | [#3](https://github.com/ifahimkhan/Video-Editor/issues/3) |
+| 1.1 | Fix the empty timeline showing `0:00.0` everywhere | 1 | S | ☑ | [#3](https://github.com/ifahimkhan/Video-Editor/issues/3) |
 | 1.2 | Audio offset control for Swap audio in the GUI | 1 | S | ☐ | [#4](https://github.com/ifahimkhan/Video-Editor/issues/4) |
 | 1.3 | More audio export formats and a bitrate choice in the GUI | 1 | S | ☐ | [#5](https://github.com/ifahimkhan/Video-Editor/issues/5) |
 | 1.4 | Remember settings and last folder | 1 | S | ☐ | [#6](https://github.com/ifahimkhan/Video-Editor/issues/6) |
@@ -86,7 +86,7 @@ is the biggest single improvement to day-to-day use.
 
 ## Phase 1: Quick wins
 
-### 1.1 Fix the empty timeline showing `0:00.0` everywhere ☐ · S
+### 1.1 Fix the empty timeline showing `0:00.0` everywhere ☑ · S
 
 **Why.** Before a file is opened, every time label reads `0:00.0` (visible in
 the README screenshot), because the empty cut curve spans only 0.001 s.
