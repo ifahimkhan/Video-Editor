@@ -42,6 +42,7 @@ PROB_PEN = (255, 235, 59)
 THRESH_PEN = (255, 152, 0)
 LANE_HEIGHT_PX = 70
 MIN_VISIBLE_S = 0.5
+EMPTY_DURATION_S = 60.0
 
 
 class TimeAxis(pg.AxisItem):
@@ -93,6 +94,7 @@ class WaveformTimeline(QWidget):
         layout.setSpacing(2)
         layout.addWidget(self._wave, 1)
         layout.addWidget(self._lane)
+        self.set_profile(None)
 
     def _build_items(self) -> None:
         # Step mode needs len(x) == len(y) + 1 even when empty.
@@ -105,6 +107,9 @@ class WaveformTimeline(QWidget):
         self._rms_top = self._wave_curve(RMS_BRUSH)
         self._rms_bottom = self._wave_curve(RMS_BRUSH)
         self._wave.addItem(self._cuts)
+        self._placeholder = pg.TextItem("Open a video to see its waveform", anchor=(0.5, 0.5))
+        self._placeholder.setPos(EMPTY_DURATION_S / 2, 0)
+        self._wave.addItem(self._placeholder, ignoreBounds=True)
 
         low, high = (float(db_to_height(v)) for v in THRESHOLD_RANGE_DB)
         self._thresh = self._threshold_line(movable=True, bounds=(low, high))
@@ -139,15 +144,18 @@ class WaveformTimeline(QWidget):
         self._profile = profile
         # Loudness view until set_detection says otherwise.
         self._lane.setVisible(False)
-        self._thresh.setVisible(True)
-        self._thresh_mirror.setVisible(True)
+        empty = profile is None or profile.duration_ms == 0
+        self._placeholder.setVisible(empty)
+        self._thresh.setVisible(not empty)
+        self._thresh_mirror.setVisible(not empty)
         self._cuts.setData(x=[0.0, 0.001], y=[-1.05], stepMode="center")
-        if profile is None or profile.duration_ms == 0:
+        if empty:
             self._profile = None
             self._wave_t = self._prob_t = None
             for item in (self._peak_top, self._peak_bottom, self._rms_top,
                          self._rms_bottom, self._prob):
                 item.clear()
+            self._set_time_range(EMPTY_DURATION_S, EMPTY_DURATION_S)
             return
 
         self._wave_t = time_axis(len(profile.db), profile.frame_ms)
@@ -161,12 +169,14 @@ class WaveformTimeline(QWidget):
             self._prob_t = self._prob_v = None
             self._prob.clear()
 
-        duration_s = profile.duration_ms / 1000
+        self._set_time_range(profile.duration_ms / 1000, MIN_VISIBLE_S)
+        self._redraw_visible()
+
+    def _set_time_range(self, duration_s: float, min_visible_s: float) -> None:
         for plot in (self._wave, self._lane):
             plot.setLimits(xMin=0, xMax=duration_s,
-                           minXRange=min(MIN_VISIBLE_S, duration_s))
+                           minXRange=min(min_visible_s, duration_s))
         self._wave.setXRange(0, duration_s, padding=0)
-        self._redraw_visible()
 
     def _redraw_visible(self, *_args) -> None:
         """Re-decimate for the visible time range (runs on zoom/pan)."""

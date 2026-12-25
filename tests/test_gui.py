@@ -48,6 +48,28 @@ def test_uses_pyqtgraph_timeline():
     assert Timeline.__name__ == "WaveformTimeline"
 
 
+def test_empty_timeline_has_a_readable_scale(app, gop_media) -> None:
+    timeline = Timeline()
+    timeline.show()
+    try:
+        app.processEvents()
+        assert timeline._wave.viewRange()[0] == pytest.approx([0, 60])
+        axis = timeline._wave.getAxis("bottom")
+        assert axis.tickStrings([0, 30, 60], 1, 30) == ["0:00", "0:30", "1:00"]
+        assert timeline._placeholder.isVisible()
+
+        profile = gop_media[1].profile
+        timeline.set_profile(profile)
+        assert not timeline._placeholder.isVisible()
+        assert timeline._wave.viewRange()[0] == pytest.approx([0, profile.duration_ms / 1000])
+
+        timeline.set_profile(None)
+        assert timeline._wave.viewRange()[0] == pytest.approx([0, 60])
+        assert timeline._placeholder.isVisible()
+    finally:
+        timeline.close()
+
+
 def test_detection_preview_and_stats(window):
     assert "2 cuts" in window.lbl_stats.text()
     assert window.btn_export.isEnabled()
